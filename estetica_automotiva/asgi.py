@@ -1,5 +1,5 @@
 """
-ASGI config for estetica_automotiva project.
+ASGI config for CBC-ERP project.
 
 It exposes the ASGI callable as a module-level variable named ``application``.
 
@@ -11,6 +11,6 @@ import os
 
 from django.core.asgi import get_asgi_application
 
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'estetica_automotiva.settings')
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "estetica_automotiva.settings")
 
 application = get_asgi_application()

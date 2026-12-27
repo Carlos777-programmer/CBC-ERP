@@ -1,125 +1,101 @@
-from django.contrib.auth.forms import AuthenticationForm
 from django import forms
-from .models import FolhaPagamento
-from .models import Cliente, Veiculo, OrdemServico, Servico, Agendamento, Gasto
+from django.contrib.auth.forms import AuthenticationForm
+
+from .models import Bebida, ContagemEstoque, FechamentoDiario, Gasto
+
 
 class LoginForm(AuthenticationForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['username'].widget.attrs.update({
-            'placeholder': 'Digite seu usuário',
-            'class': 'input-custom'
+        self.fields["username"].widget.attrs.update({
+            "placeholder": "Digite seu usuário",
+            "class": "input-custom",
         })
-        self.fields['password'].widget.attrs.update({
-            'placeholder': 'Digite sua senha',
+        self.fields["password"].widget.attrs.update({
+            "placeholder": "Digite sua senha",
         })
 
-class ClienteForm(forms.ModelForm):
-    class Meta:
-        model = Cliente
-        fields = ['nome', 'telefone', 'email']
-        widgets = {
-            'nome': forms.TextInput(attrs={'class': 'form-input', 'placeholder': 'Nome completo do cliente'}),
-            'telefone': forms.TextInput(attrs={'class': 'form-input', 'placeholder': '(00) 00000-0000'}),
-            'email': forms.EmailInput(attrs={'class': 'form-input', 'placeholder': 'email@exemplo.com'}),
-        }
-
-class VeiculoForm(forms.ModelForm):
-    class Meta:
-        model = Veiculo
-        fields = ['cliente', 'marca', 'modelo', 'placa', 'ano']
-        widgets = {
-            'cliente': forms.Select(attrs={'class': 'form-input'}),
-            'marca': forms.TextInput(attrs={'class': 'form-input', 'placeholder': 'Ex: Volkswagen'}),
-            'modelo': forms.TextInput(attrs={'class': 'form-input', 'placeholder': 'Ex: Gol G5'}),
-            'placa': forms.TextInput(attrs={'class': 'form-input', 'placeholder': 'ABC-1234 ou ABC1D23', 'style': 'text-transform: uppercase;'}),
-            'ano': forms.NumberInput(attrs={'class': 'form-input', 'placeholder': '2026'}),
-        }
-
-class OrdemServicoForm(forms.ModelForm):
-    class Meta:
-        model = OrdemServico
-        fields = ['cliente', 'veiculo', 'servicos', 'status', 'valor_total', 'observacoes']
-        widgets = {
-            'cliente': forms.Select(attrs={'class': 'form-control'}),
-            'veiculo': forms.Select(attrs={'class': 'form-control'}),
-            'servicos': forms.CheckboxSelectMultiple(attrs={'class': 'form-check-input'}),
-            'status': forms.Select(attrs={'class': 'form-control'}),
-            'valor_total': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
-            'observacoes': forms.Textarea(attrs={'class': 'form-control', 'rows': 4, 'placeholder': 'Observações...'}),
-        }
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        # Começa com o campo de veículos vazio para evitar exibir carros de outros clientes
-        self.fields['veiculo'].queryset = Veiculo.objects.none()
-
-        if 'cliente' in self.data:
-            try:
-                cliente_id = int(self.data.get('cliente'))
-                self.fields['veiculo'].queryset = Veiculo.objects.filter(cliente_id=cliente_id)
-            except (ValueError, TypeError):
-                pass
-        elif self.instance.pk and self.instance.cliente:
-            self.fields['veiculo'].queryset = Veiculo.objects.filter(cliente=self.instance.cliente)
-
-class ServicoForm(forms.ModelForm):
-    class Meta:
-        model = Servico
-        fields = ['nome', 'descricao', 'preco', 'custo_estimado']
-        widgets = {
-            'nome': forms.TextInput(attrs={'class': 'form-control'}),
-            'descricao': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
-            'preco': forms.NumberInput(attrs={'class': 'form-control'}),
-            'custo_estimado': forms.NumberInput(attrs={'class': 'form-control'}),
-        }
-
-class AgendamentoForm(forms.ModelForm):
-    class Meta:
-        model = Agendamento
-        fields = ['cliente', 'veiculo', 'data_hora', 'status', 'observacoes']
-        widgets = {
-            'cliente': forms.Select(attrs={'class': 'form-control'}),
-            'veiculo': forms.Select(attrs={'class': 'form-control'}),
-            'data_hora': forms.DateTimeInput(attrs={'type': 'datetime-local', 'class': 'form-control'}),
-            'status': forms.Select(attrs={'class': 'form-control'}),
-            'observacoes': forms.Textarea(attrs={'rows': 3, 'class': 'form-control'}),
-        }
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        # Começa com o campo de veículos vazio
-        self.fields['veiculo'].queryset = Veiculo.objects.none()
-
-        if 'cliente' in self.data:
-            try:
-                cliente_id = int(self.data.get('cliente'))
-                self.fields['veiculo'].queryset = Veiculo.objects.filter(cliente_id=cliente_id)
-            except (ValueError, TypeError):
-                pass
-        elif self.instance.pk and self.instance.cliente:
-            self.fields['veiculo'].queryset = Veiculo.objects.filter(cliente=self.instance.cliente)
 
 class GastoForm(forms.ModelForm):
     class Meta:
         model = Gasto
-        fields = ['descricao', 'valor', 'data', 'categoria', 'observacoes']
+        fields = ["tipo", "descricao", "valor", "data", "categoria", "fechamento", "observacoes"]
         widgets = {
-            'data': forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
-            'descricao': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ex: Peças, Água, Luz...'}),
-            'valor': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'placeholder': '0.00'}),
-            'categoria': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ex: Operacional, Fixos...'}),
-            'observacoes': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
-        }   
+            "tipo": forms.Select(attrs={"class": "form-control"}),
+            "descricao": forms.TextInput(
+                attrs={"class": "form-control", "placeholder": "Ex: Gelo, fornecedor, luz..."}
+            ),
+            "valor": forms.NumberInput(
+                attrs={"class": "form-control", "step": "0.01", "placeholder": "0.00"}
+            ),
+            "data": forms.DateInput(attrs={"type": "date", "class": "form-control"}),
+            "categoria": forms.TextInput(
+                attrs={"class": "form-control", "placeholder": "Ex: Operacional, Fixos, Sangria..."}
+            ),
+            "fechamento": forms.Select(attrs={"class": "form-control"}),
+            "observacoes": forms.Textarea(attrs={"class": "form-control", "rows": 3}),
+        }
 
-class FolhaPagamentoForm(forms.ModelForm):
+
+class FechamentoDiarioForm(forms.ModelForm):
     class Meta:
-        model = FolhaPagamento
-        fields = ['socio', 'valor', 'data', 'tipo', 'observacao']
+        model = FechamentoDiario
+        fields = [
+            "data_referencia",
+            "troco_inicial",
+            "valor_pix",
+            "valor_dinheiro",
+            "valor_cartao",
+            "valor_fiado",
+            "dinheiro_contado",
+            "observacoes",
+        ]
         widgets = {
-            'socio': forms.Select(attrs={'class': 'form-control'}),
-            'valor': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
-            'data': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
-            'tipo': forms.Select(attrs={'class': 'form-control'}),
-            'observacao': forms.Textarea(attrs={'class': 'form-control', 'rows': 2}),
+            "data_referencia": forms.DateInput(attrs={"type": "date", "class": "form-control"}),
+            "troco_inicial": forms.NumberInput(attrs={"class": "form-control", "step": "0.01"}),
+            "valor_pix": forms.NumberInput(attrs={"class": "form-control", "step": "0.01"}),
+            "valor_dinheiro": forms.NumberInput(attrs={"class": "form-control", "step": "0.01"}),
+            "valor_cartao": forms.NumberInput(attrs={"class": "form-control", "step": "0.01"}),
+            "valor_fiado": forms.NumberInput(attrs={"class": "form-control", "step": "0.01"}),
+            "dinheiro_contado": forms.NumberInput(attrs={"class": "form-control", "step": "0.01"}),
+            "observacoes": forms.Textarea(
+                attrs={"class": "form-control", "rows": 2, "placeholder": "Ex: movimento de sábado, jogo..."}
+            ),
+        }
+
+
+class BebidaForm(forms.ModelForm):
+    class Meta:
+        model = Bebida
+        fields = [
+            "nome",
+            "categoria",
+            "unidades_por_fardo",
+            "custo_unitario",
+            "preco_venda",
+            "estoque_unidades",
+            "estoque_minimo",
+            "ativo",
+        ]
+        widgets = {
+            "nome": forms.TextInput(attrs={"class": "form-control"}),
+            "categoria": forms.TextInput(attrs={"class": "form-control"}),
+            "unidades_por_fardo": forms.NumberInput(attrs={"class": "form-control", "min": 1}),
+            "custo_unitario": forms.NumberInput(attrs={"class": "form-control", "step": "0.01"}),
+            "preco_venda": forms.NumberInput(attrs={"class": "form-control", "step": "0.01"}),
+            "estoque_unidades": forms.NumberInput(attrs={"class": "form-control"}),
+            "estoque_minimo": forms.NumberInput(attrs={"class": "form-control"}),
+            "ativo": forms.CheckboxInput(attrs={"class": "form-check-input"}),
+        }
+
+
+class ContagemEstoqueForm(forms.ModelForm):
+    class Meta:
+        model = ContagemEstoque
+        fields = ["bebida", "data_contagem", "quantidade_contada", "observacoes"]
+        widgets = {
+            "bebida": forms.Select(attrs={"class": "form-control"}),
+            "data_contagem": forms.DateInput(attrs={"type": "date", "class": "form-control"}),
+            "quantidade_contada": forms.NumberInput(attrs={"class": "form-control"}),
+            "observacoes": forms.Textarea(attrs={"class": "form-control", "rows": 2}),
         }

@@ -1,11 +1,12 @@
-from django.contrib import admin
-from django.urls import path, include
-from django.conf.urls.static import static
 from django.conf import settings
+from django.conf.urls.static import static
+from django.contrib import admin
+from django.urls import include, path
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
-    path('', include('garage.urls')),    # Rotas da API para o site / simulador
-    path('', include('core.urls')),      # Rotas do sistema principal (login, dashboard, etc.)
-    path('', include('loja.urls')),      # Rotas da API para a loja de afiliados
-] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+    path("admin/", admin.site.urls),
+    path("", include("core.urls")),  # Sistema principal (login, caixa, gastos, bebidas e estoque)
+]
+
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
