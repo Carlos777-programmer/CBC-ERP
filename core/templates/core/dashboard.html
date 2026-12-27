@@ -1,6 +1,6 @@
 {% extends 'core/base.html' %}
 
-{% block title %}NCS ERP | Dashboard{% endblock %}
+{% block title %}CBC ERP | Dashboard{% endblock %}
 {% block nav_dashboard %}active{% endblock %}
 
 {% block content %}
@@ -28,7 +28,7 @@
     <!-- BARRA DE FILTROS AVANÇADA -->
     <div style="background: var(--panel-bg); border: 1px solid var(--borda); padding: 20px; border-radius: 12px; margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;">
         <form method="get" style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
-            
+
             <!-- Tipo de Filtro -->
             <div>
                 <label style="display: block; font-size: 11px; color: var(--text-muted); margin-bottom: 4px;">Tipo de Filtro</label>
@@ -99,7 +99,7 @@
     <!-- CARDS DE ESTATÍSTICAS E FINANCEIRO -->
     <section class="stats-grid">
         <div class="stat-card stat-revenue">
-            <div class="stat-icon"><i class="fa-solid fa-wallet"></i></div>
+            <div class="stat-icon"><i class="fa-solid fa-cash-register"></i></div>
             <div>
                 <h3>Faturamento</h3>
                 <p class="valor-ocultavel">R$ {{ faturamento_periodo|floatformat:2 }}</p>
@@ -108,21 +108,21 @@
         <div class="stat-card stat-expenses">
             <div class="stat-icon"><i class="fa-solid fa-receipt"></i></div>
             <div>
-                <h3>Gastos</h3>
-                <p class="valor-ocultavel" style="color: #f75a68;">R$ {{ gastos_periodo|floatformat:2 }}</p>
+                <h3>Despesas</h3>
+                <p class="valor-ocultavel" style="color: #f75a68;">R$ {{ despesas_periodo|floatformat:2 }}</p>
             </div>
         </div>
-        <div class="stat-card stat-payroll">
-            <div class="stat-icon"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+        <div class="stat-card stat-sangria">
+            <div class="stat-icon"><i class="fa-solid fa-money-bill-transfer"></i></div>
             <div>
-                <h3>Folha / Retiradas</h3>
-                <p class="valor-ocultavel" style="color: #38bdf8;">R$ {{ folha_periodo|floatformat:2 }}</p>
+                <h3>Sangrias</h3>
+                <p class="valor-ocultavel" style="color: #38bdf8;">R$ {{ sangrias_periodo|floatformat:2 }}</p>
             </div>
         </div>
         <div class="stat-card stat-profit">
             <div class="stat-icon"><i class="fa-solid fa-chart-line"></i></div>
             <div>
-                <h3>Lucro Líquido</h3>
+                <h3>Resultado Líquido</h3>
                 <p class="valor-ocultavel" style="color: {% if lucro_periodo >= 0 %}#04d361{% else %}#ef4444{% endif %};">
                     R$ {{ lucro_periodo|floatformat:2 }}
                 </p>
@@ -134,7 +134,7 @@
     <section class="charts-grid">
         <div class="chart-card">
             <div class="chart-header">
-                <h3>Faturamento × Gastos × Folha</h3>
+                <h3>Faturamento × Saídas</h3>
                 <span>{% if tipo_filtro == 'dia' %}Mensal / Ref.{% else %}Barras{% endif %}</span>
             </div>
             <div class="chart-canvas-wrap valor-ocultavel">
@@ -144,7 +144,7 @@
 
         <div class="chart-card">
             <div class="chart-header">
-                <h3>Evolução do Lucro Líquido</h3>
+                <h3>Evolução do Resultado Líquido</h3>
                 <span>{% if tipo_filtro == 'dia' %}Mensal / Ref.{% else %}Onda{% endif %}</span>
             </div>
             <div class="chart-canvas-wrap valor-ocultavel">
@@ -155,7 +155,7 @@
         <div class="chart-card chart-card-wide">
             <div class="chart-header">
                 <h3>Composição de Saídas</h3>
-                <span>Categorias + Folha</span>
+                <span>Categorias</span>
             </div>
             <div class="chart-canvas-wrap valor-ocultavel">
                 <canvas id="chartPizza"></canvas>
@@ -163,45 +163,73 @@
         </div>
     </section>
 
-    <!-- TABELA DE ORDENS RECENTES -->
-    <section class="table-container">
-        <h2 style="font-size: 18px; margin: 0 0 15px 0; color: var(--text-main);">Ordens de Serviço (Período Filtrado)</h2>
+    <!-- ALERTA DE ESTOQUE MÍNIMO -->
+    {% if bebidas_alerta %}
+    <section class="table-container" style="margin-bottom: 25px; border-color: rgba(247, 90, 104, 0.35);">
+        <h2 style="font-size: 18px; margin: 0 0 15px 0; color: #f75a68;">
+            <i class="fa-solid fa-triangle-exclamation"></i> Alerta de Estoque Mínimo
+        </h2>
         <table>
             <thead>
                 <tr>
-                    <th>Cliente</th>
-                    <th>Veículo</th>
-                    <th>Status</th>
-                    <th>Valor</th>
+                    <th>Bebida</th>
+                    <th>Categoria</th>
+                    <th>Estoque Atual</th>
+                    <th>Mínimo</th>
                 </tr>
             </thead>
             <tbody>
-                {% for os in recentes_os %}
+                {% for bebida in bebidas_alerta %}
                 <tr>
-                    <td style="color: var(--text-main); font-weight: 600;">{{ os.cliente.nome }}</td>
-                    <td>
-                        {% if os.veiculo %}
-                            {% if os.veiculo.placa %}
-                                {{ os.veiculo.marca|default:"" }} {{ os.veiculo.modelo|default:"" }} 
-                                <span class="plate-badge">{{ os.veiculo.placa|upper }}</span>
-                            {% else %}
-                                {{ os.veiculo }}
-                            {% endif %}
+                    <td style="color: var(--text-main); font-weight: 600;">{{ bebida.nome }}</td>
+                    <td>{{ bebida.categoria|default:"-" }}</td>
+                    <td style="color: #f75a68; font-weight: 700;">{{ bebida.estoque_unidades }} un</td>
+                    <td>{{ bebida.estoque_minimo }} un</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+    {% endif %}
+
+    <!-- TABELA DE FECHAMENTOS RECENTES -->
+    <section class="table-container">
+        <h2 style="font-size: 18px; margin: 0 0 15px 0; color: var(--text-main);">Fechamentos de Caixa (Período Filtrado)</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Data</th>
+                    <th>Pix</th>
+                    <th>Dinheiro</th>
+                    <th>Cartão</th>
+                    <th>Fiado</th>
+                    <th>Total</th>
+                    <th>Diferença</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for fech in recentes_fechamentos %}
+                <tr>
+                    <td style="color: var(--text-main); font-weight: 600;">{{ fech.data_referencia|date:"d/m/Y" }}</td>
+                    <td class="valor-ocultavel">R$ {{ fech.valor_pix|floatformat:2 }}</td>
+                    <td class="valor-ocultavel">R$ {{ fech.valor_dinheiro|floatformat:2 }}</td>
+                    <td class="valor-ocultavel">R$ {{ fech.valor_cartao|floatformat:2 }}</td>
+                    <td class="valor-ocultavel">R$ {{ fech.valor_fiado|floatformat:2 }}</td>
+                    <td class="valor-ocultavel" style="color: #04d361; font-weight: 700;">R$ {{ fech.total_faturado|floatformat:2 }}</td>
+                    <td class="valor-ocultavel">
+                        {% if fech.diferenca_caixa is not None %}
+                            <span style="color: {% if fech.diferenca_caixa >= 0 %}#04d361{% else %}#ef4444{% endif %}; font-weight: 600;">
+                                R$ {{ fech.diferenca_caixa|floatformat:2 }}
+                            </span>
                         {% else %}
                             -
                         {% endif %}
                     </td>
-                    <td>
-                        <span class="status-badge status-{{ os.status|lower|slugify }}">
-                            {{ os.get_status_display }}
-                        </span>
-                    </td>
-                    <td class="valor-ocultavel">R$ {{ os.valor_total|floatformat:2 }}</td>
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="4" style="text-align: center; padding: 30px; color: var(--text-muted);">
-                        Nenhuma ordem de serviço encontrada neste período.
+                    <td colspan="7" style="text-align: center; padding: 30px; color: var(--text-muted);">
+                        Nenhum fechamento de caixa encontrado neste período.
                     </td>
                 </tr>
                 {% endfor %}
@@ -216,7 +244,7 @@
             gap: 15px;
             margin-bottom: 25px;
         }
-        
+
         .stat-card {
             background: var(--panel-bg);
             border: 1px solid var(--borda);
@@ -241,7 +269,7 @@
 
         .stat-revenue::before { background: #ffc107; }
         .stat-expenses::before { background: #f75a68; }
-        .stat-payroll::before { background: #38bdf8; }
+        .stat-sangria::before { background: #38bdf8; }
         .stat-profit::before { background: #04d361; }
 
         .stat-icon {
@@ -257,9 +285,9 @@
 
         .stat-revenue .stat-icon { background: rgba(255, 193, 7, 0.12); color: #ffc107; }
         .stat-expenses .stat-icon { background: rgba(247, 90, 104, 0.12); color: #f75a68; }
-        .stat-payroll .stat-icon { background: rgba(56, 189, 248, 0.12); color: #38bdf8; }
+        .stat-sangria .stat-icon { background: rgba(56, 189, 248, 0.12); color: #38bdf8; }
         .stat-profit .stat-icon { background: rgba(4, 211, 97, 0.12); color: #04d361; }
-        
+
         .stat-card h3 {
             margin: 0;
             font-size: 10px;
@@ -267,7 +295,7 @@
             text-transform: uppercase;
             letter-spacing: 0.6px;
         }
-        
+
         .stat-card p {
             margin: 4px 0 0 0;
             font-size: 18px;
@@ -320,7 +348,6 @@
             width: 100%;
         }
 
-        /* Oculta valores quando o modo privacidade está ativo */
         .dashboard-values-hidden .valor-ocultavel {
             filter: blur(8px);
             user-select: none;
@@ -345,32 +372,6 @@
             .stats-grid {
                 grid-template-columns: 1fr;
             }
-        }
-
-        .status-badge {
-            padding: 4px 10px;
-            border-radius: 6px;
-            font-size: 10px;
-            font-weight: 600;
-            text-transform: uppercase;
-            display: inline-block;
-        }
-        .status-em-andamento { background: rgba(13, 110, 253, 0.12); color: #3b82f6; border: 1px solid rgba(59, 130, 246, 0.2); }
-        .status-concluido { background: rgba(4, 211, 97, 0.12); color: #04d361; border: 1px solid rgba(4, 211, 97, 0.2); }
-        .status-pendente { background: rgba(255, 193, 7, 0.12); color: #ffc107; border: 1px solid rgba(255, 193, 7, 0.2); }
-        .status-cancelado { background: rgba(239, 68, 68, 0.12); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.2); }
-
-        .plate-badge {
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid var(--borda);
-            color: var(--text-main);
-            padding: 2px 6px;
-            border-radius: 4px;
-            font-size: 10px;
-            font-family: monospace;
-            font-weight: 600;
-            margin-left: 6px;
-            display: inline-block;
         }
     </style>
 
@@ -407,7 +408,7 @@
         }
 
         function configurarPrivacidadeDashboard() {
-            const STORAGE_KEY = 'ncs_dashboard_hide_values';
+            const STORAGE_KEY = 'cbc_dashboard_hide_values';
             const btn = document.getElementById('toggleDashboardValues');
             const root = document.querySelector('.main-content') || document.body;
 
@@ -445,7 +446,6 @@
             const labels = {{ grafico_labels_json|default:"[]"|safe }};
             const fatData = {{ serie_faturamento_json|default:"[]"|safe }};
             const gasData = {{ serie_gastos_json|default:"[]"|safe }};
-            const folData = {{ serie_folha_json|default:"[]"|safe }};
             const lucData = {{ serie_lucro_json|default:"[]"|safe }};
             const pizzaLabels = {{ pizza_labels_json|default:"[]"|safe }};
             const pizzaValores = {{ pizza_valores_json|default:"[]"|safe }};
@@ -480,8 +480,7 @@
                         labels,
                         datasets: [
                             { label: 'Faturamento', data: fatData, backgroundColor: 'rgba(255, 193, 7, 0.78)', borderRadius: 6 },
-                            { label: 'Gastos', data: gasData, backgroundColor: 'rgba(247, 90, 104, 0.78)', borderRadius: 6 },
-                            { label: 'Folha', data: folData, backgroundColor: 'rgba(56, 189, 248, 0.78)', borderRadius: 6 }
+                            { label: 'Saídas (Desp. + Sangria)', data: gasData, backgroundColor: 'rgba(247, 90, 104, 0.78)', borderRadius: 6 }
                         ]
                     },
                     options: baseOptions
@@ -500,7 +499,7 @@
                     data: {
                         labels,
                         datasets: [{
-                            label: 'Lucro Líquido',
+                            label: 'Resultado Líquido',
                             data: lucData,
                             borderColor: '#04d361',
                             backgroundColor: gradOnda,
