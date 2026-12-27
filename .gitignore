@@ -1,0 +1,106 @@
+# ==========================================
+# VARIÁVEIS DE AMBIENTE E SEGREDOS (NUNCA ENVIAR)
+# ==========================================
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+secrets.json
+*.pem
+*.key
+*.cert
+
+# ==========================================
+# PYTHON
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# ==========================================
+# AMBIENTES VIRTUAIS E DEPENDÊNCIAS
+# ==========================================
+venv/
+env/
+.venv/
+ENV/
+bin/
+lib/
+lib64/
+develop-eggs/
+eggs/
+.eggs/
+parts/
+wheels/
+share/python-wheels/
+node_modules/
+vendor/
+
+# ==========================================
+# BANCO DE DADOS LOCAL
+# ==========================================
+*.sqlite3
+db.sqlite3
+
+# ==========================================
+# ARQUIVOS DE MÍDIA E ESTÁTICOS GERADOS
+# ==========================================
+media/
+uploads/
+staticfiles/
+
+# ==========================================
+# COMPILAÇÃO, BUILDS E LOGS
+# ==========================================
+build/
+dist/
+downloads/
+var/
+out/
+.next/
+.nuxt/
+.cache/
+*.log
+*.logc
+logs/
+*.tmp
+*.temp
+
+# ==========================================
+# IDES E EDITORES DE CÓDIGO
+# ==========================================
+# VS Code
+.vscode/
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# IntelliJ / PyCharm / WebStorm
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+*.swo
+
+# ==========================================
+# ARQUIVOS DE SISTEMA OPERACIONAL
+# ==========================================
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+Desktop.ini

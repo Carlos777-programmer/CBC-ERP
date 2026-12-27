@@ -1,0 +1,48 @@
+{% extends 'core/base.html' %}
+{% block title %}Serviços - NCS ERP{% endblock %}
+{% block nav_servicos %}active{% endblock %}
+
+{% block content %}
+<main class="main-content">
+    <header class="topbar">
+        <div style="display: flex; align-items: center; gap: 15px;">
+            <button class="btn-toggle" id="sidebarToggle"><i class="fa-solid fa-bars"></i></button>
+            <div>
+                <h1 style="margin: 0; font-size: 22px;">Catálogo de Serviços</h1>
+                <p style="margin: 5px 0 0 0; color: var(--text-muted);">Gerencie os serviços oferecidos.</p>
+            </div>
+        </div>
+        <a href="{% url 'servico_create' %}" class="btn-primary"><i class="fa-solid fa-plus"></i> Novo Serviço</a>
+    </header>
+
+    <section class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>Preço</th>
+                    <th>Custo Estimado</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for servico in object_list %}
+                <tr>
+                    <td>{{ servico.nome }}</td>
+                    <td>R$ {{ servico.preco }}</td>
+                    <td>R$ {{ servico.custo_estimado }}</td>
+                    <td>
+                        <a href="{% url 'servico_update' servico.pk %}" style="color: var(--ncs-blue-light); margin-right: 10px;"><i class="fa-solid fa-pen"></i></a>
+                        <a href="{% url 'servico_delete' servico.pk %}" style="color: #f75a68;"><i class="fa-solid fa-trash"></i></a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" style="text-align: center; padding: 40px; color: var(--text-muted);">Nenhum serviço cadastrado.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+</main>
+{% endblock %}

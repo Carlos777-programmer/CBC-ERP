@@ -1,0 +1,254 @@
+{% extends 'core/base.html' %}
+
+{% block title %}NCS ERP | Novo Agendamento{% endblock %}
+{% block nav_agendamentos %}active{% endblock %}
+
+{% block extra_head %}
+<!-- Flatpickr CSS (Estilo do Calendário) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/dark.css">
+{% endblock %}
+
+{% block content %}
+<main class="main-content">
+    <header class="topbar">
+        <div>
+            <h1 style="margin: 0; font-size: 22px;">Novo Agendamento</h1>
+            <p style="margin: 5px 0 0 0; color: var(--text-muted);">Selecione a data, horário e os dados do cliente.</p>
+        </div>
+        <a href="{% url 'agendamentos_list' %}" class="btn-toggle"><i class="fa-solid fa-arrow-left"></i> Voltar</a>
+    </header>
+
+    <section class="table-container" style="max-width: 600px; margin: 0 auto; padding: 40px;">
+        <form method="post" style="display: flex; flex-direction: column; gap: 20px;">
+            {% csrf_token %}
+            
+            {% for field in form %}
+            <div style="display: flex; flex-direction: column; gap: 8px; position: relative;">
+                <label for="{{ field.id_for_label }}" style="color: var(--text-main); font-weight: 500; font-size: 13px; text-transform: uppercase;">
+                    {{ field.label }} 
+                    {% if field.name == 'carro' or field.name == 'veiculo' %}
+                    {% endif %}
+                </label>
+                
+                {% if field.name == 'cliente' %}
+                    <!-- Campo de Autocomplete para Cliente -->
+                    <div style="position: relative;">
+                        <input type="text" id="input-busca-cliente" placeholder="Digite o nome do cliente para buscar..." autocomplete="off">
+                        <input type="hidden" name="{{ field.name }}" id="id_cliente_hidden" value="{{ field.value|default:'' }}">
+                        
+                        <div id="dropdown-clientes" style="display: none; position: absolute; top: 100%; left: 0; right: 0; background: #0f172a; border: 1px solid var(--borda); border-radius: 8px; max-height: 200px; overflow-y: auto; z-index: 1000; margin-top: 4px; box-shadow: 0 4px 12px rgba(0,0,0,0.5);">
+                        </div>
+                    </div>
+                {% elif field.name == 'carro' or field.name == 'veiculo' %}
+                    <!-- Campo de Carro Dinâmico (Filtrado pelo cliente selecionado) -->
+                    <select name="{{ field.name }}" id="id_{{ field.name }}">
+                        <option value="">Selecione um cliente primeiro...</option>
+                    </select>
+                {% else %}
+                    {{ field }}
+                {% endif %}
+
+                {% if field.errors %}
+                    <span style="color: #f75a68; font-size: 12px;">{{ field.errors.0 }}</span>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+                <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;"><i class="fa-solid fa-calendar-check"></i> Salvar Agendamento</button>
+            </div>
+        </form>
+    </section>
+</main>
+
+<!-- Flatpickr JS e Tradução para Português -->
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/pt.js"></script>
+
+<script>
+    // Lista de clientes com os respetivos carros/veículos embutidos diretamente
+    const clientesData = [
+        {% for choice in form.cliente.field.queryset %}
+        { 
+            id: "{{ choice.pk }}", 
+            nome: "{{ choice.nome|escapejs }}",
+            carros: [
+                {% for carro in choice.carro_set.all %}
+                { id: "{{ carro.pk }}", nome: "{{ carro.modelo|default:carro|escapejs }}" },
+                {% endfor %}
+                {% for veiculo in choice.veiculo_set.all %}
+                { id: "{{ veiculo.pk }}", nome: "{{ veiculo.modelo|default:veiculo|escapejs }}" },
+                {% endfor %}
+                {% for carro in choice.carros.all %}
+                { id: "{{ carro.pk }}", nome: "{{ carro.modelo|default:carro|escapejs }}" },
+                {% endfor %}
+                {% for veiculo in choice.veiculos.all %}
+                { id: "{{ veiculo.pk }}", nome: "{{ veiculo.modelo|default:veiculo|escapejs }}" },
+                {% endfor %}
+            ]
+        },
+        {% endfor %}
+    ];
+
+    document.addEventListener('DOMContentLoaded', function() {
+        // Flatpickr para Data/Hora
+        const inputDataHora = document.getElementById('id_data_hora');
+        if (inputDataHora) {
+            flatpickr(inputDataHora, {
+                enableTime: true,
+                dateFormat: "Y-m-d H:i",
+                altFormat: "d/m/Y - H:i",
+                altInput: true,
+                locale: "pt",
+                minDate: "today"
+            });
+        }
+
+        // Elementos do Cliente e Carro
+        const inputBusca = document.getElementById('input-busca-cliente');
+        const inputHidden = document.getElementById('id_cliente_hidden');
+        const dropdown = document.getElementById('dropdown-clientes');
+        
+        // Descobre se o campo chama 'carro' ou 'veiculo' no DOM
+        const selectCarro = document.getElementById('id_carro') || document.getElementById('id_veiculo');
+        const carroPreSelecionado = "{{ form.carro.value|default:form.veiculo.value|default:'' }}";
+
+        // Função para atualizar as opções do select de carros com base no cliente selecionado
+        function atualizarCarros(clienteId, manterSelecionado = '') {
+            if (!selectCarro) return;
+
+            selectCarro.innerHTML = '<option value="">Selecione um carro (Opcional)</option>';
+
+            if (!clienteId) {
+                selectCarro.innerHTML = '<option value="">Selecione um cliente primeiro...</option>';
+                selectCarro.disabled = true;
+                return;
+            }
+
+            // Encontra o cliente na lista e obtém os seus respetivos carros
+            const clienteEncontrado = clientesData.find(c => String(c.id) === String(clienteId));
+            const carrosDoCliente = clienteEncontrado ? clienteEncontrado.carros : [];
+
+            if (carrosDoCliente.length > 0) {
+                carrosDoCliente.forEach(carro => {
+                    const opt = document.createElement('option');
+                    opt.value = carro.id;
+                    opt.textContent = carro.nome;
+                    if (String(carro.id) === String(manterSelecionado)) {
+                        opt.selected = true;
+                    }
+                    selectCarro.appendChild(opt);
+                });
+                selectCarro.disabled = false;
+            } else {
+                selectCarro.innerHTML = '<option value="">Este cliente não possui carros cadastrados</option>';
+                selectCarro.disabled = false;
+            }
+        }
+
+        // Inicialização caso haja valor pré-preenchido (ex: erro de validação ou edição)
+        if (inputHidden && inputHidden.value) {
+            const clienteSelecionado = clientesData.find(c => String(c.id) === String(inputHidden.value));
+            if (clienteSelecionado && inputBusca) {
+                inputBusca.value = clienteSelecionado.nome;
+            }
+            atualizarCarros(inputHidden.value, carroPreSelecionado);
+        } else if (selectCarro) {
+            selectCarro.disabled = true;
+        }
+
+        // Lógica do Autocomplete de Cliente
+        if (inputBusca && inputHidden && dropdown) {
+            inputBusca.addEventListener('input', function() {
+                const termo = this.value.toLowerCase().trim();
+                dropdown.innerHTML = '';
+                
+                if (termo.length === 0) {
+                    dropdown.style.display = 'none';
+                    inputHidden.value = '';
+                    atualizarCarros('');
+                    return;
+                }
+
+                const filtrados = clientesData.filter(c => c.nome.toLowerCase().includes(termo));
+
+                if (filtrados.length > 0) {
+                    filtrados.forEach(cliente => {
+                        const item = document.createElement('div');
+                        item.style.padding = '10px 14px';
+                        item.style.cursor = 'pointer';
+                        item.style.color = 'var(--text-main)';
+                        item.style.borderBottom = '1px solid rgba(255,255,255,0.05)';
+                        item.textContent = cliente.nome;
+
+                        item.addEventListener('mouseover', () => {
+                            item.style.background = 'rgba(56, 189, 248, 0.1)';
+                            item.style.color = '#38bdf8';
+                        });
+                        item.addEventListener('mouseout', () => {
+                            item.style.background = 'transparent';
+                            item.style.color = 'var(--text-main)';
+                        });
+
+                        item.addEventListener('click', () => {
+                            inputBusca.value = cliente.nome;
+                            inputHidden.value = cliente.id;
+                            dropdown.style.display = 'none';
+                            atualizarCarros(cliente.id);
+                        });
+
+                        dropdown.appendChild(item);
+                    });
+                    dropdown.style.display = 'block';
+                } else {
+                    const vazio = document.createElement('div');
+                    vazio.style.padding = '10px 14px';
+                    vazio.style.color = 'var(--text-muted)';
+                    vazio.textContent = 'Nenhum cliente encontrado';
+                    dropdown.appendChild(vazio);
+                    dropdown.style.display = 'block';
+                    inputHidden.value = '';
+                    atualizarCarros('');
+                }
+            });
+
+            // Fecha o dropdown ao clicar fora
+            document.addEventListener('click', function(e) {
+                if (!inputBusca.contains(e.target) && !dropdown.contains(e.target)) {
+                    dropdown.style.display = 'none';
+                }
+            });
+        }
+    });
+</script>
+
+<style>
+    .table-container input:not([type="checkbox"]), 
+    .table-container select, 
+    .table-container textarea {
+        width: 100%;
+        padding: 12px 16px;
+        background: rgba(4, 6, 11, 0.6);
+        border: 1px solid var(--borda);
+        border-radius: 8px;
+        color: var(--text-main);
+        font-size: 14px;
+        box-sizing: border-box;
+    }
+    
+    .table-container input:focus, 
+    .table-container select:focus,
+    .table-container textarea:focus {
+        border-color: var(--ncs-blue);
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.2);
+    }
+
+    .flatpickr-input.form-control, .form-control.input {
+        background: rgba(4, 6, 11, 0.6) !important;
+        border: 1px solid var(--borda) !important;
+        color: var(--text-main) !important;
+    }
+</style>
+{% endblock %}

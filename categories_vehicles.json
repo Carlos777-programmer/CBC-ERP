@@ -1,0 +1,37 @@
+[
+{
+    "model": "garage.category",
+    "pk": 1,
+    "fields": {
+        "name": "Lavagem"
+    }
+},
+{
+    "model": "garage.category",
+    "pk": 2,
+    "fields": {
+        "name": "Som Automotivo"
+    }
+},
+{
+    "model": "garage.vehicletype",
+    "pk": 1,
+    "fields": {
+        "name": "Hach/Sedan"
+    }
+},
+{
+    "model": "garage.vehicletype",
+    "pk": 2,
+    "fields": {
+        "name": "Suv/Caminhonete"
+    }
+},
+{
+    "model": "garage.vehicletype",
+    "pk": 3,
+    "fields": {
+        "name": "Motos"
+    }
+}
+]
